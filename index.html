@@ -88,7 +88,7 @@ svg{width:100%;height:auto;display:block}
 <nav><button data-t="plan" aria-label="Plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg><span>Plan</span></button><button data-t="run" aria-label="Course"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/></svg><span>Course</span></button><button data-t="renfo" aria-label="Renfo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg><span>Renfo</span></button><button data-t="log" aria-label="Saisie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="6"/><path d="M12 8v8M8 12h8"/></svg><span>Saisie</span></button><button data-t="stats" aria-label="Stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span>Stats</span></button></nav>
 <script>
 var $=function(s){return document.querySelector(s)};
-var VERSION="2026-11-15.6",CHK=0,DEFW="https://foulee-strava.clementjuin-df7.workers.dev";
+var VERSION="2026-11-15.7",CHK=0,DEFW="https://foulee-strava.clementjuin-df7.workers.dev";
 var S={p:null,plan:[],logs:[]};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem("foulee")||"{}"))}catch(e){}
 function save(){try{S.refH=S.refH||[];var lr=S.refH[S.refH.length-1];if(S.ref&&(!lr||lr.r!=S.ref)){if(lr&&lr.d==today)lr.r=S.ref;else S.refH.push({d:today,r:S.ref});S.refH=S.refH.slice(-60)}var k="fouleeBk",prev=localStorage.getItem("foulee");if(prev){var a=JSON.parse(localStorage.getItem(k)||"[]");if(!a.some(function(x){return x.d==today})){var n=0;try{n=(JSON.parse(prev).logs||[]).length}catch(e){}a.push({d:today,n:n,j:prev});a=a.slice(-7);while(a.length>1&&JSON.stringify(a).length>3e6)a.shift();localStorage.setItem(k,JSON.stringify(a))}}localStorage.setItem("foulee",JSON.stringify(S))}catch(e){}}
@@ -195,26 +195,26 @@ function vStats(){
  '<h2>Records</h2><div class="c"><div class="row" style="border:0"><span>Sortie la plus longue</span><b>'+long.km+' km</b></div><div class="row"><span>Meilleure allure (≥ 3 km)</span><b>'+(bp?pace(bp.km,bp.min):"–")+'</b></div><div class="row"><span>Estimation 5 km</span><b>'+f5+'</b></div></div>'+
  '<h2>Historique</h2><div class="c" style="padding-top:4px">';
  L.slice().sort(function(a,b){return a.date<b.date?1:-1}).forEach(function(l,i){
-  h+='<div class="row"'+(i==0?' style="border:0"':'')+'><div style="flex:1"><b>'+fmtD(l.date)+'</b> · '+l.km+' km · '+hm(l.min)+' · '+pace(l.km,l.min)+(l.notes?'<div class="m">'+esc(l.notes)+'</div>':'')+rowExtra(l)+'</div><button class="g" data-a="del" data-id="'+l.id+'">'+(V.del==l.id?"Sûr ?":"✕")+'</button></div>'});
+  h+='<div class="row"'+(i==0?' style="border:0"':'')+'><div style="flex:1"><b>'+fmtD(l.date)+'</b> · '+l.km+' km · '+hm(l.min)+' · '+pace(l.km,l.min)+(l.dp?' · D+ '+l.dp+' m':'')+(l.imp?' · <span class="tag">Strava</span>':'')+(l.notes?'<div class="m">'+esc(l.notes)+'</div>':'')+rowExtra(l)+'</div><button class="g" data-a="del" data-id="'+l.id+'">'+(V.del==l.id?"Sûr ?":"✕")+'</button></div>'});
  return h+'</div>';
 }
 var T={st:"idle",pid:null,dist:0,acc:0,t0:0,last:null,win:[],wid:null,tk:null,wl:null,err:"",gps:null,n:0,rec:0};
-try{var q=JSON.parse(localStorage.getItem("fouleeRun")||"null");if(q&&q.st){T.st="pause";T.pid=q.pid;T.iv=buildIv(q.pid);T.ivi=-1;T.tot=planTot(q.pid);T.m50=1;T.m5=1;T.mend=1;T.dist=q.dist;T.acc=q.acc;T.pts=q.pts||[];T.sp=q.sp||[];T.spT=q.spT||0;T.rec=1}}catch(e){}
+try{var q=JSON.parse(localStorage.getItem("fouleeRun")||"null");if(q&&q.st){T.st="pause";T.pid=q.pid;T.iv=buildIv(q.pid);T.ivi=-1;T.tot=planTot(q.pid);T.m50=1;T.m5=1;T.mend=1;T.dist=q.dist;T.acc=q.acc;T.pts=q.pts||[];T.sp=q.sp||[];T.spT=q.spT||0;T.gain=q.ga||0;T.loss=q.ls||0;T.rec=1}}catch(e){}
 function hav(a,b){var r=Math.PI/180,x=(b.lo-a.lo)*r*Math.cos((a.la+b.la)/2*r),y=(b.la-a.la)*r;return Math.sqrt(x*x+y*y)*6371000}
 function el(){return T.acc+(T.st=="run"?Date.now()-T.t0:0)}
 function fmtT(ms){var s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60);s%=60;return(h?h+":"+String(m).padStart(2,"0"):m)+":"+String(s).padStart(2,"0")}
-function onPos(p){var c=p.coords;T.gps=Math.round(c.accuracy);T.err="";if(c.accuracy>30)return;var v=speedOf(c,p.timestamp);if(T.st=="pause"&&T.auto){if(v>1.0){T.hi=(T.hi||0)+1;if(T.hi>=3)autoResume()}else T.hi=0;return}if(T.st!="run")return;if(!T.test&&!T.indoor&&S.autop!==false){if(v<0.6){T.lo=(T.lo||0)+1;if(T.lo>=8&&el()>30000){autoPause();return}}else T.lo=0}
+function onPos(p){var c=p.coords;T.gps=Math.round(c.accuracy);T.err="";if(c.accuracy>30)return;var v=speedOf(c,p.timestamp);if(T.st=="pause"&&T.auto){if(v>1.0){T.hi=(T.hi||0)+1;if(T.hi>=3)autoResume()}else T.hi=0;return}if(T.st!="run")return;elevUpd(c);if(!T.test&&!T.indoor&&S.autop!==false){if(v<0.6){T.lo=(T.lo||0)+1;if(T.lo>=8&&el()>30000){autoPause();return}}else T.lo=0}
  var pt={la:c.latitude,lo:c.longitude,t:p.timestamp};
  if(T.last){var d=hav(T.last,pt),s=(pt.t-T.last.t)/1000;if(d<Math.max(4,c.accuracy/2))return;if(s>0&&d/s>12){T.last=pt;return}T.dist+=d;T.win.push([pt.t,T.dist]);kmCheck()}
  else T.win=[[pt.t,T.dist]];
- T.last=pt;T.pts=T.pts||[];T.pts.push([pt.la,pt.lo,pt.t]);if(T.pts.length>800)T.pts=T.pts.filter(function(_,i){return i%2==0})}
+ T.last=pt;T.pts=T.pts||[];T.pts.push([pt.la,pt.lo,pt.t,(c.altitude!=null&&!isNaN(c.altitude)&&(c.altitudeAccuracy==null||c.altitudeAccuracy<30))?Math.round(c.altitude):null]);if(T.pts.length>800)T.pts=T.pts.filter(function(_,i){return i%2==0})}
 function spd(){return T.sm==null||Date.now()-T.smt>10000?0:T.sm}
 function updRun(){var e=$("#rt");if(!e)return;var ms=el(),km=T.dist/1000,sp=T.st=="run"?spd():0;
  e.textContent=fmtT(ms);$("#rd").textContent=km.toFixed(2);
  $("#rp").textContent=sp>0.5?pace(1,1000/sp/60):"–";$("#rs").textContent=sp>0.5?(sp*3.6).toFixed(1):"–";
  $("#ra").textContent=km>0.05?pace(km,ms/60000):"–";
- $("#rg").textContent=T.st!="run"?(T.auto?"Pause automatique : repars et la course reprend toute seule.":""):T.err||(T.gps==null?"Recherche du signal GPS…":"GPS ±"+T.gps+" m"+(T.gps>30?" (signal faible)":""));var mp=$("#mp");if(mp)mapLive(mp);var rk=$("#rk");if(rk){var lk=(T.sp&&T.sp.length)?"Dernier km : "+fmtS(T.sp[T.sp.length-1])+" · "+T.sp.length+" km bouclés":"",sx=T.st=="run"?spd():0,tg=T.pid&&tgtOf(T.pid),hint="";if(tg&&!tg.q&&sx>0.5){var cp=1000/sx;hint=cp<tg.lo*.97?"allure trop rapide, ralentis":cp>tg.hi*1.03?"un peu lent, accélère":"allure dans la cible ✓"}rk.textContent=lk+(lk&&hint?" · ":"")+hint}var tl=$("#rtl");if(tl)tl.textContent=fmtT(Math.max(0,720000-el()));ivUI();progUI()}
-function snap(){try{localStorage.setItem("fouleeRun",JSON.stringify({st:T.st,pid:T.pid,dist:T.dist,acc:el(),sp:T.sp||[],spT:T.spT||0,pts:(T.pts||[]).slice(-600)}))}catch(e){}}
+ $("#rg").textContent=T.st!="run"?(T.auto?"Pause automatique : repars et la course reprend toute seule.":""):T.err||(T.gps==null?"Recherche du signal GPS…":"GPS ±"+T.gps+" m"+(T.gps>30?" (signal faible)":""));var mp=$("#mp");if(mp)mapLive(mp);var rk=$("#rk");if(rk){var lk=(T.sp&&T.sp.length)?"Dernier km : "+fmtS(T.sp[T.sp.length-1])+" · "+T.sp.length+" km bouclés":"",sx=T.st=="run"?spd():0,tg=T.pid&&tgtOf(T.pid),hint="";if(tg&&!tg.q&&sx>0.5){var cp=1000/sx;hint=cp<tg.lo*.97?"allure trop rapide, ralentis":cp>tg.hi*1.03?"un peu lent, accélère":"allure dans la cible ✓"}var el2=T.gain>=3?"D+ "+Math.round(T.gain)+" m":"";rk.textContent=[lk,el2,hint].filter(Boolean).join(" · ")}var tl=$("#rtl");if(tl)tl.textContent=fmtT(Math.max(0,720000-el()));ivUI();progUI()}
+function snap(){try{localStorage.setItem("fouleeRun",JSON.stringify({st:T.st,pid:T.pid,dist:T.dist,acc:el(),sp:T.sp||[],spT:T.spT||0,pts:(T.pts||[]).slice(-600),ga:T.gain||0,ls:T.loss||0}))}catch(e){}}
 function tick(){T.n++;updRun();if(T.iv&&T.st=="run")ivTick();if(T.tot&&T.st=="run")msTick();if(T.test&&T.st=="run"){var tm=el();if(tm>=360000&&!T.f6){T.f6=1;say("Six minutes. Moitié du test.")}if(tm>=660000&&!T.f11){T.f11=1;say("Une minute restante.")}if(tm>=717000&&tm<720000)beep(880,0.2);if(tm>=720000){beep(1320,0.6);runAct("stop");return}}if(T.st=="run"&&T.n%5==0)snap()}
 function stopGeo(){if(T.wid!=null){navigator.geolocation.clearWatch(T.wid);T.wid=null}}
 function geo(){stopGeo();if(!navigator.geolocation){T.err="Géolocalisation indisponible sur cet appareil.";return}
@@ -236,13 +236,13 @@ function runAct(a,b){
  if(a=="refman"){var d5=+$("#rd5").value,t5=+$("#rt5").value;if(d5>=1&&t5>=3){S.ref=Math.round(t5*60*Math.pow(5/d5,1.06));save();render();toast("Allures calculées ✓")}return 1}
  if(a=="voice"){S.voice=S.voice===false;save();if(S.voice!==false)say("Voix activée.");render();return 1}
  if(a=="vtest"){var ok=!!(window.speechSynthesis&&window.SpeechSynthesisUtterance);pickV();beep();VM=ok?"Synthèse vocale détectée · "+(VX?"voix française : "+VX.name:"aucune voix française trouvée (installe-la dans Réglages > Synthèse vocale)")+(S.voice===false?" · voix désactivée":""):"Synthèse vocale indisponible ici : ouvre le lien dans Chrome (⋮ > Ouvrir dans le navigateur).";say("Test de la voix. Si tu m’entends, tout fonctionne.");showVM();return 1}
- if(a=="start"){T.indoor=V.indoor?1:0;T.test=V.sel=="test"?1:0;T.f6=0;T.f11=0;T.pid=V.sel&&V.sel!="free"&&V.sel!="test"?V.sel:null;T.iv=T.test?null:buildIv(T.pid);T.ivi=-1;T.ivd=0;T.tot=T.test?0:planTot(T.pid);T.m50=0;T.m5=0;T.mend=0;T.dist=0;T.acc=0;T.pts=[];T.sp=[];T.spT=0;begin();return 1}
+ if(a=="start"){T.indoor=V.indoor?1:0;T.test=V.sel=="test"?1:0;T.f6=0;T.f11=0;T.pid=V.sel&&V.sel!="free"&&V.sel!="test"?V.sel:null;T.iv=T.test?null:buildIv(T.pid);T.ivi=-1;T.ivd=0;T.tot=T.test?0:planTot(T.pid);T.m50=0;T.m5=0;T.mend=0;T.dist=0;T.acc=0;T.pts=[];T.sp=[];T.spT=0;T.gain=0;T.loss=0;T.eref=null;T.es=null;begin();return 1}
  if(a=="resume"){begin();return 1}
  if(a=="pause"){say("Pause.");T.acc=el();T.st="pause";T.auto=0;stopGeo();wake(false);snap();render();return 1}
  if(a=="stop"){if(b&&!V.cs){V.cs=1;b.textContent="Confirmer la fin ?";setTimeout(function(){V.cs=0;if(b.isConnected)b.textContent="⏹ Terminer"},4000);return 1}V.cs=0;T.acc=el();T.st="done";T.rec=0;say("Séance terminée. Distance : "+(T.dist/1000).toFixed(2).replace(".",",")+" kilomètres. Durée : "+spk(Math.round(T.acc/1000))+(T.dist>50?". Allure moyenne : "+spk(Math.round(T.acc/T.dist))+" par kilomètre.":"."));stopGeo();wake(false);clearInterval(T.tk);T.tk=null;try{localStorage.removeItem("fouleeRun")}catch(e){}render();return 1}
  if(a=="rdrop"){T.st="idle";T.dist=0;T.acc=0;T.pid=null;V.sel=null;render();return 1}
  if(a=="rsave"){var km=Math.round(T.dist/10)/100;if(!(km>0)&&$("#rkm"))km=+String($("#rkm").value).replace(",",".")||0;if(!(km>0)){$("#rerr").textContent="Indique la distance parcourue pour enregistrer la séance.";return 1}
-  var l={id:Date.now(),date:today,km:km,min:Math.round(T.acc/6000)/10,rpe:+$("#rrpe").value,notes:T.test?"Test 12 min":"Suivi GPS",ind:T.indoor?1:0,sh:($("#rsh")?($("#rsh").value?+$("#rsh").value:null):(S.shoeDef||null)),test:T.test?1:0,st:(T.pts&&T.pts[0]&&T.pts[0][2])||(Date.now()-Math.round(T.acc)),sp:T.sp||[],route:(T.pts||[]).filter(function(_,i,a){return i%Math.ceil(a.length/300)==0}).map(function(p,i,a){return[+p[0].toFixed(5),+p[1].toFixed(5),p[2]?Math.round((p[2]-T.pts[0][2])/1000):0]})};
+  var l={id:Date.now(),date:today,km:km,min:Math.round(T.acc/6000)/10,rpe:+$("#rrpe").value,notes:T.test?"Test 12 min":"Suivi GPS",ind:T.indoor?1:0,dp:Math.round(T.gain||0),dm:Math.round(T.loss||0),sh:($("#rsh")?($("#rsh").value?+$("#rsh").value:null):(S.shoeDef||null)),test:T.test?1:0,st:(T.pts&&T.pts[0]&&T.pts[0][2])||(Date.now()-Math.round(T.acc)),sp:T.sp||[],route:(T.pts||[]).filter(function(_,i,a){return i%Math.ceil(a.length/300)==0}).map(function(p,i,a){return[+p[0].toFixed(5),+p[1].toFixed(5),p[2]?Math.round((p[2]-T.pts[0][2])/1000):0,p[3]!=null?p[3]:null]})};
   var an=analyse(l,T.pid);T.an=an;T.lastId=l.id;S.logs.push(l);if(T.pid)S.plan.forEach(function(s){if(s.id==T.pid)s.lid=l.id});say(an.say);
   T.st="an";V.sel=null;save();render();toast("Séance enregistrée ✓");return 1}
  return 0}
@@ -573,9 +573,9 @@ function speedOf(c,t){var v=(c.speed!=null&&!isNaN(c.speed)&&c.speed>=0)?c.speed
 function autoPause(){T.acc=el();T.st="pause";T.auto=1;T.lo=0;T.hi=0;say("Pause automatique.");snap();render()}
 function autoResume(){T.t0=Date.now();T.st="run";T.auto=0;T.hi=0;T.lo=0;T.last=null;T.win=[];say("On reprend.");render()}
 function lastKg(upto){var P=(S.poids||[]).filter(function(x){return!upto||x.date<=upto}).sort(function(a,b){return a.date<b.date?-1:1});return P.length?P[P.length-1].kg:0}
-function wkOf(off){var m=addD(mon(today),-7*off),e=addD(m,6),L=S.logs.filter(function(l){return l.date>=m&&l.date<=e}),km=0,mn=0;L.forEach(function(l){km+=l.km;mn+=l.min});
+function wkOf(off){var m=addD(mon(today),-7*off),e=addD(m,6),L=S.logs.filter(function(l){return l.date>=m&&l.date<=e}),km=0,mn=0;var dp=0;L.forEach(function(l){km+=l.km;mn+=l.min;dp+=l.dp||0});
  var pl=S.plan.filter(function(s){return s.date>=m&&s.date<=e});
- return{r:[m,e],L:L,km:km,mn:mn,plan:pl.length,done:pl.filter(function(s){return s.lid}).length,gym:(S.gym||[]).filter(function(g){return g.d>=m&&g.d<=e}),rf:(S.renfo||[]).filter(function(x){return x.date>=m&&x.date<=e})}}
+ return{r:[m,e],L:L,km:km,mn:mn,dp:dp,plan:pl.length,done:pl.filter(function(s){return s.lid}).length,gym:(S.gym||[]).filter(function(g){return g.d>=m&&g.d<=e}),rf:(S.renfo||[]).filter(function(x){return x.date>=m&&x.date<=e})}}
 function vBilan(){if(!S.logs.length&&!S.plan.length)return"";var off=V.bw?1:0,w=wkOf(off),pv=wkOf(off+1),kg=lastKg(w.r[1]),r1=function(x){return Math.round(x*10)/10},
  gm=w.gym.reduce(function(a,g){return a+g.min},0)+w.rf.length*15,kc=kg?Math.round(w.km*kg+gm*0.07*kg):0,dk=w.km-pv.km,
  wr=function(a,b,c){return'<div class="row"'+(c?' style="border:0"':'')+'><span>'+a+'</span><b>'+b+'</b></div>'},
@@ -587,7 +587,7 @@ function vBilan(){if(!S.logs.length&&!S.plan.length)return"";var off=V.bw?1:0,w=
  sw='<div class="grid" style="margin-bottom:10px"><button class="'+(off?'g':'')+'" data-a="bw" data-v="0">Cette semaine</button><button class="'+(off?'':'g')+'" data-a="bw" data-v="1">Semaine dernière</button></div>',
  h='<h2 style="margin-top:0">Bilan de la semaine</h2><div class="m" style="margin:-4px 0 12px">'+fmtD(w.r[0])+' → '+fmtD(w.r[1])+'</div>'+sw+'<div class="c" style="padding-top:4px">';
  if(w.plan)h+=wr("Séances du plan",w.done+" / "+w.plan+(w.done>=w.plan?" 🎉":""),1);
- h+=wr("Distance",r1(w.km)+" km"+(pv.km>0?'<span class="m" style="font-weight:500"> ('+(dk>=0?"+":"−")+r1(Math.abs(dk))+')</span>':""),!w.plan)+wr("Temps de course",w.mn?hm(w.mn):"–")+(w.km>0?wr("Allure moyenne",pace(w.km,w.mn)):"")+((w.gym.length+w.rf.length)?wr("Renfo / salle",(w.gym.length+w.rf.length)+" séance"+((w.gym.length+w.rf.length)>1?"s":"")):"")+
+ h+=wr("Distance",r1(w.km)+" km"+(pv.km>0?'<span class="m" style="font-weight:500"> ('+(dk>=0?"+":"−")+r1(Math.abs(dk))+')</span>':""),!w.plan)+wr("Temps de course",w.mn?hm(w.mn):"–")+(w.km>0?wr("Allure moyenne",pace(w.km,w.mn)):"")+(w.dp>0?wr("Dénivelé","+"+w.dp+" m"):"")+((w.gym.length+w.rf.length)?wr("Renfo / salle",(w.gym.length+w.rf.length)+" séance"+((w.gym.length+w.rf.length)>1?"s":"")):"")+
  (kg?wr("Calories (estimation)","≈ "+kc+" kcal"):'<div class="row"><span class="m">Ajoute ta pesée (Stats) pour estimer les calories.</span></div>')+
  (kg?wr("Poids",kg+" kg"+(dw?'<span class="m" style="font-weight:500"> ('+(dw>0?"+":"−")+Math.abs(dw)+')</span>':"")):"")+(st>0?wr("Série",st+" semaine"+(st>1?"s":"")+" complète"+(st>1?"s":"")):"")+'</div>';
  if(rec.length)h+='<div class="c">'+rec.map(function(t){return'<div style="margin:2px 0">'+t+'</div>'}).join("")+'</div>';
@@ -643,10 +643,10 @@ function stravaCb(){var q=new URLSearchParams(location.search),code=q.get("code"
  if(!S.sv||!S.sv.wurl){toast("Configuration Strava manquante");return}
  var sc=q.get("scope")||"";
  fetch(S.sv.wurl+"/token",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:code})}).then(svJson).then(function(x){var j=x.j;if(!j.access_token)throw new Error(j.message||j.error||"réponse inattendue");
-  S.sv.tok={a:j.access_token,r:j.refresh_token,e:j.expires_at,n:(j.athlete&&(j.athlete.firstname||j.athlete.username))||""};S.sv.scopeOk=/activity:write/.test(sc);save();
+  S.sv.tok={a:j.access_token,r:j.refresh_token,e:j.expires_at,n:(j.athlete&&(j.athlete.firstname||j.athlete.username))||""};S.sv.scopeOk=/activity:write/.test(sc);S.sv.readOk=/activity:read/.test(sc);save();
   toast(S.sv.scopeOk?"Strava connecté ✓":"Connecté, mais l’ajout d’activités n’est pas autorisé");render()}).catch(function(e){toast("Connexion Strava impossible : "+(e.message||e))})}
 function vStrava(){var sv=S.sv||{},h='<h2>Strava</h2><div class="c">';
- if(sv.tok&&!V.sve){h+='<p class="m" style="margin:0 0 10px">'+(sv.scopeOk===false?'Connecté, mais Strava n’a pas accordé l’ajout d’activités : reconnecte-toi en cochant cette autorisation.':'✓ Connecté'+(sv.tok.n?" ("+esc(sv.tok.n)+")":"")+'. Le bouton « ⬆ Strava » envoie la séance directement, sans fichier.')+'</p>'+(sv.scopeOk===false?'<button class="full" style="margin-top:0;background:#FC4C02;color:#fff" data-a="svgo">Reconnecter Strava</button>':'')+'<button class="g full" '+(sv.scopeOk===false?'':'style="margin-top:0" ')+'data-a="svout">Déconnecter</button></div>';return h}
+ if(sv.tok&&!V.sve){h+='<p class="m" style="margin:0 0 10px">'+(sv.scopeOk===false?'Connecté, mais Strava n’a pas accordé l’ajout d’activités : reconnecte-toi en cochant cette autorisation.':'✓ Connecté'+(sv.tok.n?" ("+esc(sv.tok.n)+")":"")+'. Le bouton « ⬆ Strava » envoie la séance directement, sans fichier.')+'</p>'+svImpCard()+(sv.scopeOk===false?'<button class="full" style="margin-top:0;background:#FC4C02;color:#fff" data-a="svgo">Reconnecter Strava</button>':'')+'<button class="g full" data-a="svout">Déconnecter</button></div>';return h}
  if(sv.wurl&&sv.cid&&!V.sve)return h+'<p class="m" style="margin:0 0 10px">Dernière étape : autorise Foulée à ajouter des activités sur ton compte Strava.</p><button class="full" style="margin-top:0;background:#FC4C02;color:#fff" data-a="svgo">Connecter Strava</button><button class="g full" data-a="svedit">Modifier la configuration</button><button class="g full" data-a="svtest">Tester le Worker</button><div class="m" id="svm" style="white-space:pre-line;margin-top:8px"></div></div>';
  return h+'<p class="m" style="margin:0 0 4px">Pour envoyer tes séances sans fichier, une configuration unique est nécessaire (voir STRAVA-DIRECT.md). Aucun secret n’est stocké dans l’appli.</p><label>Adresse du Worker</label><input type="text" id="svw" inputmode="url" placeholder="https://foulee-strava.xxx.workers.dev" value="'+esc(sv.wurl||DEFW)+'"><label>Client ID Strava</label><input type="text" id="svc" inputmode="numeric" placeholder="123456" value="'+esc(sv.cid||"")+'"><button class="full" data-a="svsave">Enregistrer</button><button class="g full" data-a="svtest">Tester le Worker</button><div class="m" id="svm" style="white-space:pre-line;margin-top:8px"></div></div>'}
 function lerpC(a,b,t){var A=[1,3,5].map(function(i){return parseInt(a.slice(i,i+2),16)}),B=[1,3,5].map(function(i){return parseInt(b.slice(i,i+2),16)});return"rgb("+A.map(function(v,i){return Math.round(v+(B[i]-v)*t)}).join(",")+")"}
@@ -670,7 +670,7 @@ function drawStory(l,style){var W=1080,H=1920,c=document.createElement("canvas")
  if(tr){x.shadowColor="rgba(0,0,0,.6)";x.shadowBlur=14}
  tx("FOULÉE",80,140,'800 74px '+DP,fg);tx(dl,1000,130,'600 36px '+BD,mu,"right");
  tx(lab,80,250,'800 96px '+DP,fg);
- var P=l.route&&l.route.length>1?l.route:null,bx=80,by=330,bw=920,bh=700;
+ var P=l.route&&l.route.length>1?l.route:null,bx=80,by=330,bw=920,bh=(P&&P.filter(function(p){return p[3]!=null}).length>P.length*0.6)?590:700,hasA=!!(P&&bh==590);
  if(P){var R=Math.PI/180,kk=Math.cos(P[0][0]*R),X=P.map(function(p){return p[1]*kk}),Y=P.map(function(p){return -p[0]}),x0=Math.min.apply(0,X),x1=Math.max.apply(0,X),y0=Math.min.apply(0,Y),y1=Math.max.apply(0,Y),
    sc=Math.min(bw/((x1-x0)||1e-6),bh/((y1-y0)||1e-6)),ox=bx+(bw-(x1-x0)*sc)/2,oy=by+(bh-(y1-y0)*sc)/2,pt=function(i){return[ox+(X[i]-x0)*sc,oy+(Y[i]-y0)*sc]},sp=segSpeeds(P),i;
   x.lineJoin="round";x.lineCap="round";x.lineWidth=34;x.strokeStyle=dk?"rgba(6,12,24,.85)":"rgba(255,255,255,.95)";x.beginPath();for(i=0;i<P.length;i++){var q=pt(i);if(i)x.lineTo(q[0],q[1]);else x.moveTo(q[0],q[1])}x.stroke();
@@ -682,7 +682,7 @@ function drawStory(l,style){var W=1080,H=1920,c=document.createElement("canvas")
   var s0=pt(0),e0=pt(P.length-1),cl=Math.hypot(s0[0]-e0[0],s0[1]-e0[1])<70;x.strokeStyle="#FFFFFF";x.lineWidth=6;
   if(cl){x.fillStyle="#34D3A0";x.beginPath();x.arc(s0[0],s0[1],28,0,7);x.fill();x.stroke();x.fillStyle="#FFC21F";x.beginPath();x.arc(s0[0],s0[1],14,0,7);x.fill()}
   else{x.fillStyle="#34D3A0";x.beginPath();x.arc(s0[0],s0[1],21,0,7);x.fill();x.stroke();x.fillStyle="#FFC21F";x.beginPath();x.arc(e0[0],e0[1],24,0,7);x.fill();x.stroke()}
-  if(sp){var lg=x.createLinearGradient(80,0,380,0);lg.addColorStop(0,slow);lg.addColorStop(1,fast);x.fillStyle=lg;x.fillRect(80,1062,300,12);tx("plus lent",80,1104,'600 24px '+BD,mu);tx("plus rapide",380,1104,'600 24px '+BD,mu,"right")}}
+  if(sp){var lg=x.createLinearGradient(80,0,380,0);lg.addColorStop(0,slow);lg.addColorStop(1,fast);x.fillStyle=lg;x.fillRect(80,1062,300,12);tx("plus lent",80,1104,'600 24px '+BD,mu);tx("plus rapide",380,1104,'600 24px '+BD,mu,"right")}storyProfile(x,l,P,hasA,fg,mu,slow,fast,BD,tx)}
  else{x.lineWidth=26;x.strokeStyle=dk?"rgba(63,107,255,.6)":"rgba(31,70,224,.5)";[0,1,2].forEach(function(i){if(x.roundRect){x.beginPath();x.roundRect(200+i*55,420+i*55,680-i*110,520-i*110,(260-i*55)|0);x.stroke()}});tx("Séance sans tracé GPS",540,1000,'600 36px '+BD,mu,"center")}
  var cols=[[250,(Math.round(l.km*100)/100).toFixed(2).replace(".",","),"kilomètres"],[540,fmtT(l.min*60000),"temps"],[830,fmtS(Math.round(l.min*60/l.km)),"allure /km"]];
  cols.forEach(function(c2){var px=124;x.font='800 '+px+'px '+DP;while(x.measureText(c2[1]).width>270&&px>48){px-=4;x.font='800 '+px+'px '+DP}tx(c2[1],c2[0],1245,'800 '+px+'px '+DP,fg,"center");tx(c2[2],c2[0],1298,'600 28px '+BD,mu,"center")});
@@ -701,7 +701,44 @@ function renderStory(){var l=S.logs.filter(function(x){return x.id==V.st.id})[0]
  var go=function(){V.st.c=drawStory(l,V.st.style);var bx=$("#stc");if(bx){bx.innerHTML="";V.st.c.style.cssText="width:100%;height:auto;display:block;border-radius:18px";bx.appendChild(V.st.c)}};
  try{if(document.fonts&&document.fonts.load){Promise.all([document.fonts.load('800 80px "Barlow Condensed"'),document.fonts.load('600 30px "Barlow"')]).then(go,go)}else go()}catch(e){go()}}
 function openStory(id){V.st={id:id,style:S.stStyle||"dark"};var e=$("#story");e.style.display="block";e.innerHTML=storyHtml();renderStory()}
+function elevUpd(c){if(c.altitude==null||isNaN(c.altitude)||(c.altitudeAccuracy!=null&&c.altitudeAccuracy>=30))return;var a=c.altitude;
+ T.es=T.es==null?a:T.es*.7+a*.3;if(T.eref==null){T.eref=T.es;T.gain=T.gain||0;T.loss=T.loss||0;return}
+ if(T.es>T.eref+3){T.gain=(T.gain||0)+(T.es-T.eref);T.eref=T.es}else if(T.es<T.eref-3){T.loss=(T.loss||0)+(T.eref-T.es);T.eref=T.es}}
+function storyProfile(x,l,P,hasA,fg,mu,c1,c2,BD,tx){
+ if(hasA){var al=P.map(function(p){return p[3]}),n=al.length,last=null,f0=null;al.forEach(function(v){if(f0==null&&v!=null)f0=v});al=al.map(function(v){if(v!=null)last=v;return last==null?f0:last});
+  var sm=al.map(function(_,i){var a=0,k=0;for(var j=Math.max(0,i-5);j<=Math.min(n-1,i+5);j++){a+=al[j];k++}return a/k}),mn=Math.min.apply(0,sm),mx=Math.max.apply(0,sm),rg=Math.max(mx-mn,10),X0=80,W=920,Y0=978,Hh=66;
+  var g=x.createLinearGradient(X0,0,X0+W,0);g.addColorStop(0,c1);g.addColorStop(1,c2);x.globalAlpha=.35;x.fillStyle=g;x.beginPath();x.moveTo(X0,Y0+Hh);sm.forEach(function(v,i){x.lineTo(X0+W*i/(n-1),Y0+Hh-(v-mn)/rg*Hh)});x.lineTo(X0+W,Y0+Hh);x.closePath();x.fill();x.globalAlpha=1;
+  x.strokeStyle=fg;x.lineWidth=4;x.lineJoin="round";x.beginPath();sm.forEach(function(v,i){var px=X0+W*i/(n-1),py=Y0+Hh-(v-mn)/rg*Hh;if(i)x.lineTo(px,py);else x.moveTo(px,py)});x.stroke();
+  tx("Dénivelé +"+(l.dp||0)+" m  ·  −"+(l.dm||0)+" m",80,962,'600 28px '+BD,mu)}
+ else if(l.dp>0)tx("D+ "+l.dp+" m",1000,1104,'700 30px '+BD,fg,"right")}
+function decPoly(str){var pts=[],i=0,la=0,lo=0;while(i<str.length){var b,sh=0,r=0;do{b=str.charCodeAt(i++)-63;r|=(b&31)<<sh;sh+=5}while(b>=32);la+=(r&1)?~(r>>1):(r>>1);sh=0;r=0;do{b=str.charCodeAt(i++)-63;r|=(b&31)<<sh;sh+=5}while(b>=32);lo+=(r&1)?~(r>>1):(r>>1);pts.push([la/1e5,lo/1e5])}return pts}
+function svConn(){return!!(S.sv&&S.sv.tok&&S.sv.wurl)}
+function svGet(path){return svTok().then(function(tk){return fetch(S.sv.wurl+"/api"+path,{headers:{Authorization:"Bearer "+tk}})}).then(svJson)}
+function stravaLog(a,d,i){var det=d||{},poly=(det.map&&det.map.polyline)||(a.map&&a.map.summary_polyline)||"",mt=a.moving_time||det.moving_time||0,km=Math.round(a.distance/10)/100,route=null;
+ if(poly){var pts=decPoly(poly),n=pts.length;if(n>1){var step=Math.max(1,Math.ceil(n/300)),sel=pts.filter(function(_,j){return j%step==0||j==n-1}),cum=[0],j;for(j=1;j<sel.length;j++)cum.push(cum[j-1]+hav({la:sel[j-1][0],lo:sel[j-1][1]},{la:sel[j][0],lo:sel[j][1]}));var tt=cum[cum.length-1]||1;route=sel.map(function(p,j){return[+p[0].toFixed(5),+p[1].toFixed(5),Math.round(cum[j]/tt*mt),null]})}}
+ var sp=[];(det.splits_metric||[]).forEach(function(s){if(s.distance>=950&&s.moving_time>0)sp.push(s.moving_time)});
+ return{id:Date.now()+i,date:String(a.start_date_local||a.start_date).slice(0,10),km:km,min:Math.round(mt/6)/10,rpe:3,notes:a.name||"Course Strava",sp:sp,route:route,st:Date.parse(a.start_date)||null,strava:a.id,imp:1,dp:Math.round(a.total_elevation_gain||0),ind:a.trainer?1:0,sh:null}}
+function svEstimate(){var d0=addD(today,-90),c=S.logs.filter(function(l){return l.date>=d0&&l.km>=3&&!l.test}).map(function(l){return l.min*60*Math.pow(5/l.km,1.06)}).sort(function(a,b){return a-b});
+ if(!V.simp)V.simp={msg:""};if(c.length<3){V.simp.est=0;return}var est=Math.round(c[1]);V.simp.est=est;V.simp.msg+="\nNiveau estimé d’après tes meilleures courses récentes : 5 km ≈ "+fmtMM(est)+(S.ref?" (actuel : "+fmtMM(S.ref)+")":"")+". Estimation prudente : tes courses ne sont pas des efforts maximaux."}
+function svImport(){V.simp={busy:1,msg:"Récupération de tes activités…"};render();
+ svGet("/athlete/activities?per_page=60&page=1").then(function(x){
+  if(x.s==401||x.s==403)throw new Error(x.s==403&&x.j&&x.j.error?x.j.error+" (le Worker doit être en version 3 : colle le nouveau worker.js)":"Lecture refusée : déconnecte puis reconnecte Strava en autorisant la lecture des activités.");
+  if(x.s==429)throw new Error("Limite Strava atteinte : réessaie dans 15 minutes.");
+  if(!Array.isArray(x.j))throw new Error("réponse inattendue ("+((x.j&&(x.j.error||x.j.message))||x.s)+")");
+  var have={};S.logs.forEach(function(l){if(l.strava)have[l.strava]=1});
+  var runs=x.j.filter(function(a){return/Run/.test(a.sport_type||a.type||"")&&a.distance>=1000}),todo=runs.filter(function(a){return!have[a.id]}).slice(0,20),skipped=runs.length-todo.length,done=[],i=0;
+  var fin=function(){S.logs=S.logs.concat(done);save();V.simp={msg:done.length+" course"+(done.length>1?"s":"")+" importée"+(done.length>1?"s":"")+(skipped?" ("+skipped+" déjà présente"+(skipped>1?"s":"")+")":"")+"."};svEstimate();render();toast("Import terminé ✓")};
+  if(!todo.length){V.simp={msg:"Rien de nouveau : "+runs.length+" course"+(runs.length>1?"s":"")+" déjà présente"+(runs.length>1?"s":"")+"."};svEstimate();render();return}
+  var next=function(){if(i>=todo.length){fin();return}var a=todo[i];V.simp={busy:1,msg:"Import "+(i+1)+" / "+todo.length+"…"};render();
+   svGet("/activities/"+a.id).then(function(d){if(d.s==429)throw new Error("Limite Strava atteinte");done.push(stravaLog(a,d.s<300&&d.j&&d.j.id?d.j:null,i));i++;next()}).catch(function(e){V.simp={msg:"Import interrompu : "+(e.message||e)+" ("+done.length+" course"+(done.length>1?"s":"")+" importée"+(done.length>1?"s":"")+")"};S.logs=S.logs.concat(done);save();render()})};
+  next()}).catch(function(e){V.simp={msg:"Import impossible : "+(e.message||e)};render()})}
+function svImpCard(){if(!svConn())return'';var r=V.simp,h='<div style="border-top:1px solid var(--bd);margin:12px 0;padding-top:12px"><b>Importer depuis Strava</b><p class="m" style="margin:4px 0 10px">Récupère tes dernières courses (distance, durée, tracé, allures par km, dénivelé) et estime ton niveau.</p><button class="full" style="margin-top:0" data-a="svimp"'+(r&&r.busy?' disabled':'')+'>Importer mes 20 dernières courses</button>';
+ if(S.sv.readOk===false)h+='<p class="m" style="color:var(--err);margin:8px 0 0">Strava n’a pas accordé la lecture des activités : déconnecte puis reconnecte-toi en gardant cette autorisation.</p>';
+ if(r)h+='<p class="m" style="margin:10px 0 0;white-space:pre-line">'+esc(r.msg)+'</p>'+(r.est?'<button class="g full" data-a="svapply">Appliquer ce niveau à mes allures ('+fmtMM(r.est)+' au 5 km)</button>':'');
+ return h+'</div>'}
 function exAct(a,b){
+ if(a=="svimp"){if(!V.simp||!V.simp.busy)svImport();return 1}
+ if(a=="svapply"){if(V.simp&&V.simp.est){S.ref=V.simp.est;V.simp.est=0;save();rkeep();toast("Niveau appliqué : allures mises à jour ✓")}return 1}
  if(a=="story"){openStory(+b.dataset.id);return 1}
  if(a=="stx"){var se=$("#story");se.style.display="none";se.innerHTML="";V.st=null;return 1}
  if(a=="stst"){S.stStyle=b.dataset.v;V.st.style=S.stStyle;save();var e2=$("#story");e2.innerHTML=storyHtml();renderStory();return 1}
@@ -709,10 +746,10 @@ function exAct(a,b){
  if(a=="stsh"){V.st.c.toBlob(function(bl){var f=new File([bl],"foulee-story.png",{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:"Ma séance Foulée"}).catch(function(e){if(!e||e.name!="AbortError")toast("Partage impossible : utilise Télécharger")})}else toast("Partage non disponible ici : utilise Télécharger")},"image/png");return 1}
  if(a=="svtest"){var w=(($("#svw")&&$("#svw").value)||(S.sv&&S.sv.wurl)||DEFW).trim().replace(/\/+$/,""),tg=function(t){var e=$("#svm");if(e)e.textContent=t};tg("Test en cours…");
   fetch(w+"/health").then(function(r){return r.json()}).then(function(j){if(!j||!j.env){tg("✗ Ce Worker n’est pas le relais Foulée. Remplace son code par worker.js (voir STRAVA-DIRECT.md).");return}
-   var al=j.env.allowed_origin||[];tg(["✓ Worker joignable (version "+j.version+")",j.env.client_id?"✓ STRAVA_CLIENT_ID défini":"✗ STRAVA_CLIENT_ID manquant",j.env.client_secret?"✓ STRAVA_CLIENT_SECRET défini":"✗ STRAVA_CLIENT_SECRET manquant",al.indexOf(location.origin)>=0?"✓ Origine autorisée ("+location.origin+")":"✗ ALLOWED_ORIGIN doit contenir "+location.origin+(al.length?" (actuel : "+al.join(", ")+")":" (actuellement vide)")].join("\n"))}).catch(function(e){tg(e&&e.name=="SyntaxError"?"✗ Ce Worker ne répond pas comme le relais Foulée : remplace son code par worker.js (voir STRAVA-DIRECT.md).":"✗ Worker injoignable ("+(e&&e.message||e)+") : vérifie l’adresse.")});return 1}
+   var al=j.env.allowed_origin||[];tg([(j.version>=3?"✓ Worker joignable (version "+j.version+")":"✗ Worker v"+j.version+" : colle le nouveau worker.js pour l’import Strava"),j.env.client_id?"✓ STRAVA_CLIENT_ID défini":"✗ STRAVA_CLIENT_ID manquant",j.env.client_secret?"✓ STRAVA_CLIENT_SECRET défini":"✗ STRAVA_CLIENT_SECRET manquant",al.indexOf(location.origin)>=0?"✓ Origine autorisée ("+location.origin+")":"✗ ALLOWED_ORIGIN doit contenir "+location.origin+(al.length?" (actuel : "+al.join(", ")+")":" (actuellement vide)")].join("\n"))}).catch(function(e){tg(e&&e.name=="SyntaxError"?"✗ Ce Worker ne répond pas comme le relais Foulée : remplace son code par worker.js (voir STRAVA-DIRECT.md).":"✗ Worker injoignable ("+(e&&e.message||e)+") : vérifie l’adresse.")});return 1}
  if(a=="svsave"){var w=($("#svw").value||"").trim().replace(/\/+$/,""),c=($("#svc").value||"").trim();if(!/^https:\/\/[^\s]+$/.test(w)||!/^\d+$/.test(c)){toast("Adresse https du Worker et Client ID (chiffres) requis");return 1}S.sv=Object.assign({},S.sv,{wurl:w,cid:c});V.sve=0;save();render();toast("Configuration enregistrée ✓");return 1}
  if(a=="svedit"){V.sve=1;render();return 1}
- if(a=="svgo"){if(!S.sv||!S.sv.wurl||!S.sv.cid)return 1;location.href="https://www.strava.com/oauth/authorize?client_id="+encodeURIComponent(S.sv.cid)+"&redirect_uri="+encodeURIComponent(location.origin+location.pathname)+"&response_type=code&approval_prompt=auto&scope="+encodeURIComponent("activity:write,read")+"&state=foulee";return 1}
+ if(a=="svgo"){if(!S.sv||!S.sv.wurl||!S.sv.cid)return 1;location.href="https://www.strava.com/oauth/authorize?client_id="+encodeURIComponent(S.sv.cid)+"&redirect_uri="+encodeURIComponent(location.origin+location.pathname)+"&response_type=code&approval_prompt=auto&scope="+encodeURIComponent("activity:write,activity:read_all,read")+"&state=foulee";return 1}
  if(a=="svout"){if(S.sv){delete S.sv.tok;delete S.sv.scopeOk}save();render();toast("Strava déconnecté");return 1}
  if(a=="svx"){V.sres=null;render();return 1}
  if(a=="exf"){V.sres=null;exportFile(+b.dataset.id);return 1}
@@ -737,7 +774,7 @@ function msTick(){var t=T.tot,s=el()/1000;if(!t)return;
  if(t>=1200&&!T.m5&&s>=t-300&&s<t-240){T.m5=1;say("Plus que cinq minutes.")}
  if(!T.iv&&!T.mend&&s>=t){T.mend=1;beep(1320,0.5);say("Durée de la séance atteinte. Tu peux terminer, ou continuer à ton rythme.")}}
 function progUI(){var b=$("#msb");if(!b||!T.tot)return;var p=Math.min(100,Math.round(el()/(T.tot*10)));b.style.width=p+"%";var e=$("#msp");if(e)e.textContent=p+" % · reste "+fmtT(Math.max(0,T.tot*1000-el()))}
-function recapX(){var o='',s=T.sp||[];
+function recapX(){var o='',s=T.sp||[];if(T.gain>=3)o+='<div class="m" style="margin-top:10px">Dénivelé : +'+Math.round(T.gain)+' m / −'+Math.round(T.loss||0)+' m</div>';
  if(s.length){var b=Math.min.apply(0,s);o+='<div class="m" style="margin-top:10px">Meilleur km : '+fmtS(b)+' (km '+(s.indexOf(b)+1)+')</div><div class="m">Temps par km : '+s.map(function(x,i){return(i+1)+" → "+fmtS(x)}).join(" · ")+'</div>'}
  var p=T.pid&&S.plan.filter(function(x){return x.id==T.pid})[0];
  if(p)o+='<div class="m" style="margin-top:6px">Séance prévue : '+TY[p.ty][0]+', '+p.min+' min (réalisé : '+Math.round(T.acc/60000)+' min)</div>';
