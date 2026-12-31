@@ -1,8 +1,10 @@
 {
   "name": "Foulée",
   "short_name": "Foulée",
-  "description": "Plan d'entraînement, suivi GPS, renfo et prévisions de course",
-  "lang": "fr",
+  "id": "./",
+  "description": "Plan d'entraînement, course GPS guidée à la voix, renforcement, statistiques et progression.",
+  "lang": "fr-FR",
+  "categories": ["fitness", "health", "sports"],
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
